@@ -162,9 +162,6 @@
   .everyone{list-style:none;padding:0;margin:12px 0;text-align:left}
   .everyone li{background:var(--soft);border-radius:14px;padding:12px 16px;margin:8px 0;font-weight:900;font-size:1.15rem}
 
-  ol.gh li{margin:.8em 0;font-size:1.08rem}
-  code{background:var(--soft);border-radius:8px;padding:2px 8px;font-size:.95em;font-weight:800;word-break:break-all}
-
   #toast{
     position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translate(-50%,120px);background:var(--pine-dark);color:#fff;font-weight:900;
@@ -183,7 +180,7 @@
   <section class="screen" id="scr-home">
     <div class="big-gift" aria-hidden="true">🎁</div>
     <h1 class="center">El intercambio de la familia, sin pleitos</h1>
-    <p class="center muted">La app sortea sola. Cada quien recibe su enlace privado y solo ve a quién le toca regalar.</p>
+    <p class="center muted">La app sortea sola. Cada quien recibe su mensaje privado y solo ve a quién le toca regalar.</p>
 
     <button class="btn" id="btn-start-create">🎄 Crear un intercambio nuevo</button>
     <button class="btn secondary" id="btn-start-code">🔑 Me mandaron un enlace o código</button>
@@ -191,10 +188,9 @@
     <div class="how" aria-label="Cómo funciona">
       <div><div class="n">1️⃣</div><p>Eliges el tipo y escribes los nombres</p></div>
       <div><div class="n">2️⃣</div><p>La app hace el sorteo sola</p></div>
-      <div><div class="n">3️⃣</div><p>Mandas a cada quien su enlace</p></div>
+      <div><div class="n">3️⃣</div><p>Mandas a cada quien su mensaje</p></div>
     </div>
 
-    <button class="btn secondary" id="btn-github">🌐 Publicarla en GitHub (solo el organizador)</button>
     <p class="footer-note">Funciona en cualquier celular o computadora, sin instalar nada y sin crear cuentas.</p>
   </section>
 
@@ -285,16 +281,14 @@
   <section class="screen" id="scr-share">
     <div class="big-gift" aria-hidden="true">🎉</div>
     <h2 class="center">¡Sorteo hecho!</h2>
-    <p class="center">Ahora manda a <b>cada persona solo su propio enlace</b> por WhatsApp. Al abrirlo verá únicamente a quién le toca regalar.</p>
+    <p class="center">Ahora manda a <b>cada persona solo su propio mensaje</b> por WhatsApp. Al abrirlo verá únicamente a quién le toca regalar.</p>
 
     <div class="note">
-      <p><b>⚠️ Importante:</b> no mandes todos los enlaces al grupo. Cada enlace es privado, como el papelito doblado de antes.</p>
+      <p><b>⚠️ Importante:</b> no mandes todos los mensajes al grupo. Cada mensaje es privado, como el papelito doblado de antes.</p>
       <p>Copia o comparte todos antes de cerrar esta pantalla.</p>
     </div>
 
-    <label class="field" for="in-base">Dirección de tu app en GitHub</label>
-    <input type="url" id="in-base" placeholder="https://tuusuario.github.io/intercambio/" autocomplete="off">
-    <p class="hint" id="base-hint">Si ya publicaste la app en GitHub, pega aquí su dirección y los mensajes llevarán enlace directo. Si no, los mensajes llevarán un código para pegar en la app. <button type="button" class="back" id="btn-github-2" style="min-height:44px;text-decoration:underline">¿Cómo la publico?</button></p>
+    <p class="hint center">Cada mensaje lleva un enlace privado: al abrirlo, la persona ve solo a quién le toca, sin pegar nada. Abajo del enlace va un código de respaldo, por si acaso.</p>
 
     <div id="share-list"></div>
 
@@ -334,21 +328,6 @@
     <p class="footer-note">Guarda tu enlace o código: con él puedes volver a ver a quién te tocó cuando quieras.</p>
   </section>
 
-  <!-- ============ GITHUB ============ -->
-  <section class="screen" id="scr-github">
-    <button class="back" id="btn-github-back">← Atrás</button>
-    <h2>🌐 Publicar la app en GitHub</h2>
-    <p class="muted">Esto lo hace una sola vez el organizador. Ya publicada, cualquiera abre el enlace desde cualquier dispositivo y puede crear su intercambio.</p>
-    <ol class="gh">
-      <li>Toca este botón para descargar la app en <b>un solo archivo</b>:<br>
-        <button class="btn" id="btn-download">⬇️ Descargar la app (index.html)</button></li>
-      <li>Entra a <b>github.com</b> y crea un repositorio nuevo, por ejemplo <code>intercambio</code>. Que sea <b>público</b>.</li>
-      <li>Sube el archivo <code>index.html</code> que descargaste (botón <b>Add file → Upload files</b>).</li>
-      <li>En el repositorio ve a <b>Settings → Pages</b>, elige la rama <code>main</code> y guarda.</li>
-      <li>GitHub te dará una dirección como <code>https://tuusuario.github.io/intercambio/</code>. Esa es la que pegas en la app al compartir, y la que mandas a tu familia.</li>
-    </ol>
-    <div class="note"><p>💡 El sorteo viaja <b>dentro de cada enlace</b>, así que no necesitas servidor ni base de datos. GitHub solo guarda la página.</p></div>
-  </section>
 
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -356,9 +335,6 @@
 <script>
 (function(){
   "use strict";
-  /* Fuente limpia de la página, para poder descargarla y subirla a GitHub. */
-  var PAGE_SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML;
-
   var TYPES = [
     {id:"secreto", emoji:"🤫", name:"Amigo secreto", badge:"El de siempre",
      desc:"A cada quien le toca una persona en secreto y le compra su regalo. Nadie sabe quién le regala a quién."},
@@ -387,9 +363,8 @@
 
   var state = {
     type:"secreto", name:"", theme:"", date:"", budget:300, budgetCustom:false,
-    people:[], exclusions:[], assignments:null, base:""
+    people:[], exclusions:[], assignments:null
   };
-  var lastScreen = "scr-home";
   var ideaIndex = Math.floor(Math.random()*IDEAS.length);
   var currentResult = null, resultHidden = false;
 
@@ -459,20 +434,6 @@
   });
   $("btn-start-create").addEventListener("click", function(){ show("scr-type"); });
   $("btn-start-code").addEventListener("click", function(){ show("scr-code"); });
-  function openGithub(from){ lastScreen = from; show("scr-github"); }
-  $("btn-github").addEventListener("click", function(){ openGithub("scr-home"); });
-  $("btn-github-2").addEventListener("click", function(){ openGithub("scr-share"); });
-  $("btn-github-back").addEventListener("click", function(){ show(lastScreen); });
-  $("btn-download").addEventListener("click", function(){
-    var blob = new Blob([PAGE_SOURCE], {type:"text/html"});
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "index.html";
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    toast("⬇️ Descargado. Súbelo a tu repositorio de GitHub.");
-  });
-
   /* ---------- Paso 1: tipo ---------- */
   function renderTypes(){
     $("type-list").innerHTML = TYPES.map(function(t){
@@ -722,14 +683,18 @@
   }
   function messageFor(a){
     var code = encodeData(personalData(a));
-    var base = state.base.trim();
+    /* Enlace directo: la dirección actual de la página (sin hash) más el
+       resultado codificado, para que al abrirlo en cualquier dispositivo
+       la persona vea solo a quién le toca, sin pegar nada. */
+    var base = window.location.href.split("#")[0];
+    var link = base + "#r=" + code;
     var lines = ["Hola "+a.me+" 👋",
       "Ya se hizo el sorteo de *"+state.name+"* 🎁"];
     if(state.date) lines.push("📅 Entrega: "+prettyDate(state.date));
     lines.push("💰 Presupuesto: "+budgetText(state.budget));
-    if(base && /^https?:\/\//i.test(base)){
-      var url = base.replace(/#.*$/,"") + "#r=" + code;
-      lines.push("", "Abre tu enlace privado para ver a quién te toca regalar (no lo compartas con nadie 🤫):", url);
+    if(/^https?:\/\//.test(base)){
+      lines.push("", "Toca este enlace para ver a quién te toca regalar (es solo tuyo, no lo compartas 🤫):", link);
+      lines.push("", "¿No te abre el enlace? Abre la app del intercambio, toca «Me mandaron un enlace o código» y pega este código de respaldo:", code);
     } else {
       lines.push("", "Abre la app del intercambio, toca «Me mandaron un enlace o código» y pega este código (es solo tuyo, no lo compartas 🤫):", code);
     }
@@ -739,7 +704,7 @@
     $("share-list").innerHTML = state.assignments.map(function(a,i){
       return '<div class="share-row"><p class="who">🎁 Para '+esc(a.me)+'</p>'+
         '<div class="share-actions">'+
-        '<button type="button" class="btn small" data-share="'+i+'">📲 Enviarle su enlace</button>'+
+        '<button type="button" class="btn small" data-share="'+i+'">📲 Enviarle su mensaje</button>'+
         '<button type="button" class="btn small secondary" data-copy="'+i+'">📋 Copiar mensaje</button>'+
         '</div></div>';
     }).join("");
@@ -761,13 +726,6 @@
       });
     });
   }
-  $("in-base").addEventListener("input", function(){
-    state.base = $("in-base").value;
-    var ok = /^https?:\/\//i.test(state.base.trim());
-    $("base-hint").firstChild.textContent = ok
-      ? "✅ Perfecto: los mensajes llevarán enlace directo, un toque y cada quien ve lo suyo. "
-      : "Si ya publicaste la app en GitHub, pega aquí su dirección y los mensajes llevarán enlace directo. Si no, los mensajes llevarán un código para pegar en la app. ";
-  });
   $("btn-copy-all").addEventListener("click", function(){
     var all = state.assignments.map(function(a){
       return "——— Para "+a.me+" ———\n"+messageFor(a);
